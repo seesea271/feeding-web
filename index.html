@@ -7,11 +7,15 @@
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <meta name="theme-color" content="#132523" />
+    <meta
+      name="description"
+      content="经营一家街角小馆，进货、做菜、招呼客人，攒钱扩建你的露台。手机和电脑都能直接玩。"
+    />
     <title>喂饭超人 · 街角小馆</title>
     <link rel="icon" type="image/svg+xml" href="./bowl.svg" />
-    <script type="module" crossorigin src="./assets/index-C5eXqJ2i.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-Bl-mTJsV.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-s8e4XIyS.css">
+    <script type="module" crossorigin src="./assets/index-DMytx8Tn.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-Cd1pHJ4T.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-PrD_jEXM.css">
   </head>
   <body>
     <canvas id="world" aria-label="第一人称餐厅"></canvas>
@@ -21,8 +25,13 @@
         <div class="eyebrow"><i data-icon="bowl"></i> 街角小馆 <span></span></div>
         <h1>喂饭<span>超人</span><b>食</b></h1>
         <div class="menuActions">
-          <button id="start" class="primary"><i data-icon="play"></i>开始营业</button>
-          <button id="learn" class="glass"><i data-icon="book"></i>玩法说明</button>
+          <button id="start" class="primary"><i data-icon="play"></i><span>开始营业</span></button>
+          <button id="practice" class="glass"><i data-icon="bowl"></i>一单练习</button>
+        </div>
+        <div class="miniMenu">
+          <button id="learn"><i data-icon="book"></i>玩法说明</button>
+          <button id="restart" hidden>重新开店</button>
+          <span id="saveNote"></span>
         </div>
       </section>
       <div id="speech"><span>老板，来份番茄炒蛋！</span></div>
@@ -32,6 +41,9 @@
         <i data-icon="clock"></i><span id="clock">00:00</span><b></b><i data-icon="coin"></i
         ><span id="money">0</span>
       </div>
+      <button id="phoneBtn" title="经营手机 (Tab)" class="glass round" aria-label="经营手机" hidden>
+        <i data-icon="phone"></i>
+      </button>
       <button id="sound" class="glass round" aria-label="关闭声音" title="声音"></button>
       <button id="pause" class="glass round" aria-label="暂停" hidden><i data-icon="pause"></i></button>
     </div>
@@ -39,12 +51,28 @@
       <section id="order" class="gamePanel">
         <div class="dishRow">
           <img src="./bowl.svg" alt="" />
-          <div><span id="ticket">一号桌 · 待上菜</span><strong>番茄炒蛋</strong></div>
+          <span id="dishIcon" hidden></span>
+          <div>
+            <span id="ticket">一号桌 · 待上菜</span><strong id="dishTitle">番茄炒蛋</strong>
+            <span id="guestDetail" hidden></span>
+          </div>
         </div>
+        <div id="seatTabs" hidden></div>
         <button id="direct">
           <span id="goal"></span><b><kbd>F</kbd><i data-icon="move"></i><span id="goText">带路</span></b>
         </button>
       </section>
+      <div id="business" hidden>
+        <div id="dayStrip"><span id="dayNumber"></span><span id="queueCount"></span></div>
+        <div id="quick" class="gamePanel">
+          <button data-open="shop"><i data-icon="cart"></i>进货<kbd>B</kbd></button>
+          <button data-open="recipes"><i data-icon="book"></i>菜谱<kbd>R</kbd></button>
+          <button data-open="upgrades"><i data-icon="up"></i>升级<kbd>U</kbd></button>
+          <button data-open="ledger"><i data-icon="ledger"></i>账本<kbd>L</kbd></button>
+        </div>
+        <div id="guestTags"></div>
+        <div id="saveFault" hidden></div>
+      </div>
       <div id="progress" class="gamePanel" hidden>
         <span id="meterLabel"></span><strong id="meterValue"></strong>
         <div><b></b></div>
@@ -67,27 +95,50 @@
       <div id="swipeHint">滑动屏幕转向</div>
     </main>
     <div id="modal" hidden>
+      <section id="phone" hidden></section>
+      <section id="confirm" class="card" hidden>
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmInfo"></p>
+        <button id="yes" class="primary"></button><button id="no" class="glass">取消</button>
+      </section>
+      <section id="receipt" class="card" hidden>
+        <div class="eyebrow"><i data-icon="ledger"></i><span id="receiptDay"></span></div>
+        <h2 id="resultTitle"></h2>
+        <p id="guestResults"></p>
+        <dl id="statement"></dl>
+        <p id="tomorrow"></p>
+        <button id="nextDay" class="primary"></button>
+        <button class="textBtn quit">返回主菜单</button>
+      </section>
       <section id="tutorial" class="card" hidden>
-        <div class="eyebrow"><i data-icon="book"></i>新手菜单</div>
-        <h2>番茄炒蛋</h2>
+        <div class="eyebrow"><i data-icon="book"></i>街角小馆</div>
+        <h2>开店指南</h2>
         <ol>
-          <li>拿番茄到案板切块，放进炒锅。再把鸡蛋打散入锅。</li>
-          <li>开火炒 <em>10 秒</em>，趁这时去拿空盘。菜熟后 <em>15 秒内</em>装盘，烧糊了去水槽清锅。</li>
-          <li>上菜后洗锅，等顾客吃完再去收银台收款。</li>
+          <li>第一桌点番茄炒蛋。取番茄到案板切块，放进炒锅。再拿鸡蛋打散入锅。</li>
+          <li>开火后取空盘。菜熟后 <em>15 秒内</em>装盘，送到对应桌。洗锅，等顾客吃完去收银台收钱。</li>
+          <li>
+            经营模式中，打开手机查菜谱、进货和升级。去后院货车取货，到食材柜拿料。案板每切一轮依次变成块、片、丝、碎。
+          </li>
+          <li>
+            每天 4 分钟，日租 ¥8。账本可提前打烊，升级次日安装。余额用完会倒闭。手机面板会暂停时间。
+          </li>
         </ol>
         <p class="pcOnly">
-          <kbd>WASD</kbd> 移动，鼠标转向，<kbd>E</kbd> 操作。按 <kbd>F</kbd> 自动走到目标，<kbd>Esc</kbd>
-          暂停。
+          <kbd>WASD</kbd> 移动，鼠标转向，<kbd>F</kbd> 带路，<kbd>E</kbd> 操作。<kbd>Tab</kbd>
+          手机，数字键切桌，<kbd>Esc</kbd> 暂停。
         </p>
-        <p class="touchOnly">左手摇杆移动，右手滑动转向。点「带路」走到目标，点右下角的手掌操作。</p>
+        <p class="touchOnly">
+          左手摇杆移动，右手滑动转向。点「带路」走到目标，点手掌操作。点左上桌号切桌。
+        </p>
         <button id="back" class="primary">知道了</button>
       </section>
       <section id="paused" class="card" hidden>
         <h2>暂停营业</h2>
         <p>火候和用餐时间已暂停。</p>
         <button id="resume" class="primary"><i data-icon="play"></i>继续营业</button>
+        <button id="ledgerPause" class="glass" hidden>账本与打烊</button>
         <button id="review" class="glass">玩法说明</button>
-        <button class="textBtn quit">返回主菜单</button>
+        <button id="quitPlay" class="textBtn quit">返回主菜单</button>
       </section>
       <section id="complete" class="card" hidden>
         <div class="eyebrow"><i data-icon="bowl"></i>一号桌 · 已结清</div>
